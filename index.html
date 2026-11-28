@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>星野纪行</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app" class="mode-title bare">
+    <canvas id="view"></canvas>
+    <div id="vignette"></div>
+    <div id="banner" hidden></div>
+    <div id="hud">
+      <div id="top">
+        <div id="tracker"></div>
+        <div id="bossbar" hidden>
+          <div id="bossname"></div>
+          <div class="bar"><div id="bossfill"></div></div>
+        </div>
+        <div id="side">
+          <div id="phase"></div>
+          <canvas id="minimap" width="168" height="126"></canvas>
+          <button id="btn-mute" type="button">静音</button>
+        </div>
+      </div>
+      <div id="prompt" hidden></div>
+      <div id="toasts"></div>
+      <div id="combo" hidden></div>
+      <div id="bottom">
+        <div id="party"></div>
+        <div id="vitals">
+          <div id="elname"></div>
+          <div class="bar"><div id="hpfill"></div></div>
+          <div class="bar"><div id="stamfill"></div></div>
+          <div class="bar"><div id="shieldfill"></div></div>
+        </div>
+        <div>
+          <div id="skills">
+            <div id="sk-e"><b>E</b><span id="cd-e"></span></div>
+            <div id="sk-q"><b>Q</b><span id="cd-q"></span></div>
+          </div>
+          <div id="res">
+            <div id="coins"></div>
+            <div id="dust"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="talk" hidden>
+      <div id="talk-name"></div>
+      <div id="talk-text"></div>
+      <div id="talk-choices"></div>
+      <button id="talk-next" type="button">继续</button>
+    </div>
+    <div id="title">
+      <h1>星野纪行</h1>
+      <p>风停了三天</p>
+      <button id="btn-new" type="button">开始旅程</button>
+      <button id="btn-continue" type="button" hidden>继续旅程</button>
+      <button id="btn-help" type="button">操作</button>
+    </div>
+    <div id="overlay" hidden></div>
+    <div id="fatal" hidden></div>
+  </div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
