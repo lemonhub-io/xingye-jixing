@@ -2,7 +2,7 @@
 <html lang="zh">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>星野纪行</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -59,6 +59,28 @@
       <button id="btn-new" type="button">开始旅程</button>
       <button id="btn-continue" type="button" hidden>继续旅程</button>
       <button id="btn-help" type="button">操作</button>
+    </div>
+    <div id="touch">
+      <div id="move-zone"></div>
+      <div id="stick" hidden><i id="stick-knob"></i></div>
+      <div id="touch-menu">
+        <button type="button" data-menu="quest">任务</button>
+        <button type="button" data-menu="bag">背包</button>
+        <button type="button" data-menu="party">角色</button>
+        <button type="button" data-menu="map">地图</button>
+        <button type="button" data-menu="pause">暂停</button>
+      </div>
+      <div id="touch-actions">
+        <button id="t-sight" type="button">视野</button>
+        <button id="t-sprint" type="button">冲</button>
+        <button id="t-food" type="button">食</button>
+        <button id="t-glide" type="button">滑</button>
+        <button id="t-burst" type="button">爆发<span id="t-cd-q"></span></button>
+        <button id="t-skill" type="button">战技<span id="t-cd-e"></span></button>
+        <button id="t-dodge" type="button">闪</button>
+        <button id="t-attack" type="button">攻击</button>
+      </div>
+      <button id="t-interact" type="button" hidden>互动</button>
     </div>
     <div id="overlay" hidden></div>
     <div id="fatal" hidden></div>

@@ -1510,9 +1510,10 @@ function updateCombo(game, dt) {
 
 function updateTips(game, dt) {
   game._tipT = (game._tipT || 0) + dt;
+  const touch = typeof document !== 'undefined' && document.documentElement.classList.contains('touch-on');
   if (!game.tips.move && game._tipT > 0.8) {
     game.tips.move = 1;
-    toast(game, 'WASD 移动  鼠标瞄准');
+    toast(game, touch ? '左下拖动移动 点地面攻击' : 'WASD 移动  鼠标瞄准');
   } else if (!game.tips.fight && game.flags.moved && !game.tips._f) {
     game.tips._f = 1;
     game._tipT2 = 0;
@@ -1521,7 +1522,7 @@ function updateTips(game, dt) {
     game._tipT2 = (game._tipT2 || 0) + dt;
     if (game._tipT2 > 0.6) {
       game.tips.fight = 1;
-      toast(game, '左键攻击  按住蓄力  E 技能  Q 爆发');
+      toast(game, touch ? '按住蓄力 右下是战技和爆发' : '左键攻击  按住蓄力  E 技能  Q 爆发');
     }
   }
 }

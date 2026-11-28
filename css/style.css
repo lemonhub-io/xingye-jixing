@@ -174,6 +174,7 @@ button:focus-visible {
   color: var(--ink);
   padding: 6px 12px;
   letter-spacing: .08em;
+  pointer-events: auto;
 }
 
 #toasts {
@@ -472,6 +473,140 @@ button:focus-visible {
   padding: 28px;
   white-space: pre-wrap;
   overflow: auto;
+}
+
+#view, #hud, #touch, #vignette, #banner { touch-action: none; }
+
+#touch {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+html.touch-on .mode-play #touch { display: block; }
+
+#move-zone {
+  pointer-events: auto;
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: min(46vw, 280px);
+  height: min(46vh, 300px);
+  touch-action: none;
+}
+
+#stick {
+  position: absolute;
+  width: 116px;
+  height: 116px;
+  margin: -58px 0 0 -58px;
+  border-radius: 50%;
+  background: rgba(244, 239, 228, .16);
+  pointer-events: none;
+}
+
+#stick i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 46px;
+  height: 46px;
+  transform: translate(-50%, -50%);
+  background: var(--gold);
+  border-radius: 50%;
+}
+
+#touch-menu {
+  position: absolute;
+  left: calc(12px + env(safe-area-inset-left));
+  top: 116px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+#touch-menu button {
+  padding: 6px 8px;
+  background: rgba(18, 21, 26, .55);
+  color: var(--paper);
+  letter-spacing: .06em;
+  touch-action: none;
+}
+
+#touch-actions {
+  position: absolute;
+  right: calc(10px + env(safe-area-inset-right));
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: repeat(4, 54px);
+  gap: 8px;
+  pointer-events: none;
+  justify-items: center;
+  align-items: center;
+}
+
+#touch-actions button {
+  width: 54px;
+  height: 54px;
+  pointer-events: auto;
+  touch-action: none;
+  background: rgba(18, 21, 26, .55);
+  color: var(--paper);
+  line-height: 1.15;
+}
+
+#t-sight { grid-column: 1; grid-row: 1; }
+#t-sprint { grid-column: 2; grid-row: 1; }
+#t-food { grid-column: 3; grid-row: 1; }
+#t-glide { grid-column: 4; grid-row: 1; }
+#t-skill { grid-column: 1; grid-row: 2; }
+#t-burst { grid-column: 2; grid-row: 2; }
+#t-dodge { grid-column: 3; grid-row: 2; }
+#touch-actions #t-attack { grid-column: 4; grid-row: 2; width: 64px; height: 64px; font-size: 16px; }
+
+#t-interact {
+  position: absolute;
+  left: 50%;
+  top: calc(18vh + 40px);
+  transform: translateX(-50%);
+  width: auto;
+  height: 40px;
+  padding: 0 14px;
+  pointer-events: auto;
+  touch-action: none;
+  background: var(--gold);
+  color: var(--ink);
+}
+
+#touch-actions span { display: block; font-size: 12px; }
+#touch button.on, #touch-actions button.ready { background: var(--gold); color: var(--ink); }
+#touch [hidden] { display: none !important; }
+
+html.touch-on .mode-play #bottom { margin-bottom: calc(132px + env(safe-area-inset-bottom)); }
+html.touch-on .mode-play #skills { display: none; }
+html.touch-on .mode-play #prompt { top: 18vh; bottom: auto; }
+html.touch-on .mode-play #toasts { left: auto; right: 16px; top: 96px; bottom: auto; }
+html.touch-on .mode-play #minimap { pointer-events: auto; }
+html.touch-on .mode-play #party button { width: 52px; min-height: 60px; }
+
+.sheet { touch-action: pan-y; }
+
+@media (max-height: 520px) {
+  html.touch-on .mode-play #bottom {
+    margin-bottom: 8px;
+    margin-left: 150px;
+    margin-right: 170px;
+  }
+  #move-zone { width: 140px; height: 140px; }
+  #touch-menu { top: 72px; }
+  #touch-actions { transform: scale(.82); transform-origin: right bottom; }
 }
 
 @media (max-width: 800px) {

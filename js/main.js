@@ -1,9 +1,10 @@
-import { render, screenToWorld } from './render.js';
+import { render } from './render.js';
 import { update, switchTo, advanceTalk, chooseTalk } from './sim.js';
 import { titleShell, newGame, loadGame, hasSave, persist, loadSettings } from './save.js';
 import { unlock, pull } from './audio.js';
 import { mount, sync } from './ui.js';
 import { toast } from './items.js';
+import { stick, bindTouch } from './touch.js';
 
 const canvas = document.getElementById('view');
 const ctx = canvas.getContext('2d');
@@ -14,9 +15,8 @@ let game = titleShell(loadSettings());
 let aimx = 0;
 let aimy = 0;
 let aimed = false;
+let keepAim = false;
 let spaceAt = 0;
-let lmbAt = 0;
-let lmbOn = false;
 let dead = false;
 
 function resize() {
@@ -32,14 +32,26 @@ function resize() {
 
 function onUi(e) {
   const t = e.target;
-  return t instanceof Element && !!t.closest('#overlay,#talk,#title,#fatal,#hud');
+  return t instanceof Element && !!t.closest('#overlay,#talk,#title,#fatal,#hud,#touch');
 }
 
 function flush() {
   const i = game.input;
+  if (stick.on && !stick.aimLock && !keepAim) {
+    const mag = Math.hypot(stick.ax, stick.ay);
+    if (mag > 0.25) {
+      aimx = game.player.x + (stick.ax / mag) * 96;
+      aimy = game.player.y + (stick.ay / mag) * 96;
+      aimed = true;
+    }
+  }
+  keepAim = false;
   i.aimx = aimx;
   i.aimy = aimy;
   if (game.mode !== 'play') {
+    stick.glide = false;
+    stick.sight = false;
+    stick.sprint = false;
     i.ax = 0;
     i.ay = 0;
     i.sprint = false;
@@ -61,12 +73,24 @@ function flush() {
   const right = keys.has('d') || keys.has('arrowright');
   const up = keys.has('w') || keys.has('arrowup');
   const down = keys.has('s') || keys.has('arrowdown');
-  i.ax = (right ? 1 : 0) - (left ? 1 : 0);
-  i.ay = (down ? 1 : 0) - (up ? 1 : 0);
-  i.sprint = keys.has('shift');
-  i.sight = keys.has('g');
-  if (keys.has('space') && spaceAt && performance.now() - spaceAt > 160) i.glideHold = true;
-  else i.glideHold = false;
+  let ax = (right ? 1 : 0) - (left ? 1 : 0);
+  let ay = (down ? 1 : 0) - (up ? 1 : 0);
+  if (stick.on) {
+    ax += stick.ax;
+    ay += stick.ay;
+  }
+  const mag = Math.hypot(ax, ay);
+  if (mag > 1) {
+    ax /= mag;
+    ay /= mag;
+  }
+  i.ax = ax;
+  i.ay = ay;
+  const tilt = Math.hypot(stick.ax, stick.ay);
+  i.sprint = keys.has('shift') || stick.sprint || (stick.on && tilt > 0.82);
+  i.sight = keys.has('g') || stick.sight;
+  const keyGlide = keys.has('space') && spaceAt && performance.now() - spaceAt > 160;
+  i.glideHold = keyGlide || stick.glide;
   i.dodge = pending.dodge;
   i.na = pending.na;
   i.charge = pending.charge;
@@ -191,31 +215,18 @@ window.addEventListener('keydown', onKeyDown);
 window.addEventListener('keyup', onKeyUp);
 window.addEventListener('resize', resize);
 window.addEventListener('contextmenu', (e) => e.preventDefault());
-window.addEventListener('mousemove', (e) => {
-  const r = canvas.getBoundingClientRect();
-  const w = screenToWorld(game, e.clientX - r.left, e.clientY - r.top);
-  aimx = w.x;
-  aimy = w.y;
-  aimed = true;
+bindTouch({
+  pending,
+  getGame: () => game,
+  unlock,
+  onUi,
+  setAim(x, y) {
+    aimx = x;
+    aimy = y;
+    aimed = true;
+  },
+  holdAim() { keepAim = true; },
 });
-window.addEventListener('mousedown', (e) => {
-  unlock();
-  if (e.button === 2) {
-    if (game.mode === 'play' && !onUi(e)) pending.dodge = true;
-    return;
-  }
-  if (e.button !== 0 || onUi(e) || game.mode !== 'play') return;
-  lmbAt = performance.now();
-  lmbOn = true;
-});
-window.addEventListener('mouseup', (e) => {
-  if (e.button !== 0 || !lmbOn) return;
-  lmbOn = false;
-  if (game.mode !== 'play') return;
-  if (performance.now() - lmbAt > 280) pending.charge = true;
-  else pending.na = true;
-});
-window.addEventListener('pointerdown', () => unlock());
 
 resize();
 let last = performance.now();

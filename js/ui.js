@@ -267,6 +267,12 @@ function helpBody() {
     'L 任务',
     'M 地图',
     'Esc 暂停',
+    '触屏 左下拖动移动 推满冲刺',
+    '点地面或攻击 点按出手 按住蓄力',
+    '拖攻击键瞄准',
+    '闪避 按住滑翔 按住视野',
+    '食 战技 爆发 互动',
+    '点头像换人 小地图打开地图',
   ];
   return `<div class="lead">${lines.map((l) => `<div>${l}</div>`).join('')}</div><p>元素附着之后再用另一种元素打上去 会起反应</p><p>滑翔能过断口 游泳会耗体力</p>`;
 }
@@ -416,6 +422,12 @@ export function sync(game) {
     q.classList.toggle('ready', ch.energy >= cost);
     $('cd-e').textContent = ch.skillCd > 0.05 ? String(Math.ceil(ch.skillCd)) : '';
     $('cd-q').textContent = String(Math.floor(ch.energy));
+    const te = $('t-cd-e');
+    const tq = $('t-cd-q');
+    if (te) te.textContent = $('cd-e').textContent;
+    if (tq) tq.textContent = $('cd-q').textContent;
+    $('t-skill')?.classList.toggle('ready', ch.skillCd <= 0);
+    $('t-burst')?.classList.toggle('ready', ch.energy >= cost);
     const low = ch.hp > 0 && ch.hp / ch.stats.hpMax < 0.28;
     $('vignette').classList.toggle('low', low && game.mode === 'play');
   } else {
@@ -442,6 +454,11 @@ export function sync(game) {
   const showPrompt = game.mode === 'play' && game.prompt;
   prompt.hidden = !showPrompt;
   if (showPrompt) prompt.textContent = game.prompt;
+  const interact = $('t-interact');
+  if (interact) {
+    interact.hidden = !showPrompt;
+    if (showPrompt) interact.textContent = game.prompt.replace(/^F\s+/, '');
+  }
 
   const combo = $('combo');
   combo.hidden = !(game.combo && game.combo.n >= 2);
